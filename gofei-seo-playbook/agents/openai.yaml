@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gofei SEO Playbook"
+  short_description: "New-site SEO diagnosis and growth playbook"
+  default_prompt: "Use $gofei-seo-playbook to diagnose my new site SEO situation and recommend the next actions."
