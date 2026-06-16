@@ -1,6 +1,18 @@
 ---
 name: cross-post-adapter
-description: When the user wants to take one piece of original content and adapt it into platform-specific versions for X, Threads, 即刻 (Jike), and 小红书 (Xiaohongshu) — preserving their personal voice while matching each platform's viral patterns. Also use when the user mentions "跨平台发布", "多平台分发", "一份内容发多个平台", "内容改写", "平台适配", "cross-post", "content syndication", "把这条发到 X 和小红书", "改写成小红书版本", "适配到即刻", or wants to feed in viral posts so the skill learns platform-specific viral patterns ("迭代爆款模式", "提取爆款因素", "学习这个爆款"). The skill has two modes: **generate** (input → 4 platform versions) and **iterate** (input viral samples → updated platform patterns). Does NOT handle 公众号 (use the dedicated 公众号 skill) and does NOT auto-publish (output is for manual posting).
+description: >-
+  When the user wants to take one piece of original content and adapt it into
+  platform-specific versions for X, Threads, 即刻 (Jike), and 小红书
+  (Xiaohongshu) — preserving their personal voice while matching each
+  platform's viral patterns. Also use when the user mentions "跨平台发布",
+  "多平台分发", "一份内容发多个平台", "内容改写", "平台适配", "cross-post",
+  "content syndication", "把这条发到 X 和小红书", "改写成小红书版本", "适配到即刻",
+  or wants to feed in viral posts so the skill learns platform-specific viral
+  patterns ("迭代爆款模式", "提取爆款因素", "学习这个爆款"). The skill has two modes:
+  **generate** (input → 4 platform versions) and **iterate** (input viral
+  samples → updated platform patterns). Does NOT handle 公众号 (use the
+  dedicated 公众号 skill) and does NOT auto-publish (output is for manual
+  posting).
 metadata:
   version: 1.0.0
 ---

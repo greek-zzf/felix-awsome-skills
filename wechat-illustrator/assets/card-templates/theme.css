@@ -1,0 +1,94 @@
+/*
+ * wechat-illustrator · card-templates/theme.css
+ * 暖色手绘编辑风 —— 与 md2wechat-felix/themes/warm-editorial.css 同一视觉家族。
+ * 所有 HTML 卡片共享这套色 / 字 token + 基础版式。
+ *
+ * 品牌色（唯一真相，勿改）：
+ *   背景 奶油米色 #F5EFE0   文字 深棕 #4A3728   主色 暖橙 #E8985A
+ *   点缀 鼠尾草绿 #87A878   辅助 砖红 #C76E3A   弱色 浅棕灰 #8C7B6E
+ */
+
+:root {
+  --bg:      #F5EFE0;
+  --ink:     #4A3728;
+  --orange:  #E8985A;
+  --sage:    #87A878;
+  --brick:   #C76E3A;
+  --muted:   #8C7B6E;
+
+  --surface: #FBF7EC;
+  --line:    #E0D2B8;
+  --ink-12:  rgba(74, 55, 40, 0.12);
+
+  --serif: "Songti SC", "STSong", serif;
+  --sans:  -apple-system, BlinkMacSystemFont, "PingFang SC",
+           "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+html, body { margin: 0; padding: 0; }
+
+.card {
+  box-sizing: border-box;
+  width: var(--w, 1920px);
+  height: var(--h, 1080px);
+  padding: 76px 104px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.kicker { font-size: 28px; font-weight: 600; letter-spacing: 0.34em; color: var(--brick); text-transform: uppercase; }
+.title { font-family: var(--serif); font-size: 92px; line-height: 1.16; font-weight: 600; letter-spacing: 0.01em; margin: 14px 0 0; }
+.subtitle { font-size: 40px; line-height: 1.5; color: var(--muted); margin: 22px 0 0; }
+.rule { width: 96px; height: 8px; border-radius: 8px; background: var(--orange); margin: 30px 0 0; }
+.body { flex: 1; display: flex; flex-direction: column; justify-content: center; margin-top: 44px; }
+.foot { margin-top: auto; padding-top: 40px; font-size: 26px; color: var(--muted); letter-spacing: 0.06em; }
+
+/* 对比卡 */
+.maplist { display: flex; flex-direction: column; gap: 24px; }
+.maphead { display: flex; align-items: center; gap: 44px; font-size: 30px; font-weight: 600; letter-spacing: 0.16em; color: var(--muted); }
+.maphead .h-left, .maphead .h-right { flex: 1; }
+.maphead .h-right { text-align: right; }
+.maphead .h-gap { width: 96px; }
+.maprow { display: flex; align-items: center; gap: 44px; }
+.mapcell { flex: 1; background: var(--surface); border: 2px solid var(--line); border-radius: 26px; padding: 26px 40px; }
+.mapcell .lbl { font-size: 28px; color: var(--muted); letter-spacing: 0.04em; }
+.mapcell .main { font-size: 46px; font-weight: 600; line-height: 1.25; margin-top: 8px; }
+.mapcell--accent { border-color: var(--orange); }
+.mapeq { width: 96px; text-align: center; font-family: var(--serif); font-size: 60px; font-weight: 600; color: var(--orange); }
+
+/* 清单卡 */
+.checklist { display: flex; flex-direction: column; gap: 34px; }
+.checkrow { display: flex; align-items: flex-start; gap: 36px; }
+.checknum { flex: 0 0 auto; width: 74px; height: 74px; border-radius: 50%; background: var(--orange); color: var(--bg); font-family: var(--serif); font-size: 42px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.checkrow .text { padding-top: 4px; }
+.checkrow .text .main { font-size: 48px; font-weight: 600; line-height: 1.3; }
+.checkrow .text .desc { font-size: 34px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+
+/* 金句卡 */
+.quote { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.quote .mark { font-family: var(--serif); font-size: 200px; line-height: 0.7; color: var(--orange); height: 110px; }
+.quote .text { font-family: var(--serif); font-size: 88px; line-height: 1.4; font-weight: 600; letter-spacing: 0.01em; }
+.quote .src { font-size: 34px; color: var(--muted); margin-top: 44px; letter-spacing: 0.06em; }
+
+/* 流程卡 */
+.flow { display: flex; flex-direction: column; gap: 0; }
+.flowstep { display: flex; align-items: flex-start; gap: 40px; }
+.flowstep .dot { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--sage); margin-top: 14px; }
+.flowstep .line { width: 4px; background: var(--line); margin: 6px 0 6px 16px; flex: 1; }
+.flowstep .text { padding-bottom: 44px; }
+.flowstep .text .main { font-size: 50px; font-weight: 600; line-height: 1.25; }
+.flowstep .text .desc { font-size: 34px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
+.flowstep:last-child .text { padding-bottom: 0; }
+
+/* 数据卡 */
+.stats { display: flex; gap: 56px; justify-content: space-around; align-items: stretch; }
+.stat { flex: 1; text-align: center; }
+.stat .num { font-family: var(--serif); font-size: 180px; line-height: 1; font-weight: 600; color: var(--orange); }
+.stat .num .unit { font-size: 72px; color: var(--ink); }
+.stat .lbl { font-size: 38px; color: var(--ink); margin-top: 18px; line-height: 1.35; }
+.stat .sub { font-size: 28px; color: var(--muted); margin-top: 8px; }

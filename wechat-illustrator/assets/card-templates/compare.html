@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="./theme.css">
+<!--
+  对比卡 compare —— 左右映射 / A vs B / 类比对照
+  用途：对比、类比、映射关系（餐饮↔产品、旧↔新、错↔对）
+  这是一张「标准填充示例」，同时是渲染验证 fixture。
+  正式生成时由 gen_images.py 的 render_compare() 按 spec 注入同样的结构。
+  尺寸默认 1920×1080（16:9）。
+-->
+</head>
+<body>
+<div class="card">
+  <div class="kicker">类比 · ANALOGY</div>
+  <h1 class="title">四种生意 = 四种产品模式</h1>
+  <div class="rule"></div>
+
+  <div class="body">
+    <div class="maplist">
+      <div class="maphead">
+        <div class="h-left">餐饮</div>
+        <div class="h-gap"></div>
+        <div class="h-right">软件产品</div>
+      </div>
+
+      <div class="maprow">
+        <div class="mapcell">
+          <div class="lbl">高频复购</div>
+          <div class="main">奶茶店</div>
+        </div>
+        <div class="mapeq">=</div>
+        <div class="mapcell">
+          <div class="lbl">每天都打开</div>
+          <div class="main">订阅制 App</div>
+        </div>
+      </div>
+
+      <div class="maprow">
+        <div class="mapcell">
+          <div class="lbl">一次性消费</div>
+          <div class="main">路边快餐</div>
+        </div>
+        <div class="mapeq">=</div>
+        <div class="mapcell">
+          <div class="lbl">用完即走</div>
+          <div class="main">买断小工具</div>
+        </div>
+      </div>
+
+      <div class="maprow">
+        <div class="mapcell">
+          <div class="lbl">重决策投入</div>
+          <div class="main">正餐大菜</div>
+        </div>
+        <div class="mapeq">=</div>
+        <div class="mapcell">
+          <div class="lbl">深度使用</div>
+          <div class="main">项目制重型应用</div>
+        </div>
+      </div>
+
+      <div class="maprow">
+        <div class="mapcell mapcell--accent">
+          <div class="lbl">走量规模</div>
+          <div class="main">团餐宴席</div>
+        </div>
+        <div class="mapeq">=</div>
+        <div class="mapcell mapcell--accent">
+          <div class="lbl">按规模收费</div>
+          <div class="main">企业 API / 工作流</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">独立开发者，都应该看勇哥说餐饮 · 配图</div>
+</div>
+</body>
+</html>

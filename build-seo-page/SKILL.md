@@ -2,7 +2,7 @@
 name: build-seo-page
 description: When the user wants to build a complete, single web page optimized for on-page SEO, internal linking, AI SEO, and schema markup — starting from 1-2 keywords. Also use when the user says "build a page from this keyword," "make a landing page for X," "create an SEO page," "design a page around this keyword," "I have a keyword, what should I do," or "full page from start to finish." This skill orchestrates other marketing skills (content-strategy, site-architecture, copywriting, ai-seo, seo-audit, schema, image, and — conditionally for transactional pages — cro) in the right order so SEO/AI-SEO requirements are baked into the brief instead of being patched in after copywriting. For one-off audits of an existing page, use seo-audit / ai-seo directly. For many similar pages at scale, see programmatic-seo.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Build SEO Page
@@ -107,6 +107,7 @@ Show the consolidated Brief to the user. Get explicit confirmation before moving
   - Alt text uses secondary keywords from Step 1.4 naturally — no stuffing
   - File names aligned with the URL slug
 - Insert image references inline in the final markdown as `![alt](filename.ext)` at the correct positions.
+- **Filenames and alt text are hard SEO constraints, not suggestions** — both carry keyword ranking signal. Because the user generates the image files only after ship, downstream executors (Codex, Cursor, manual coders) will hit references to files that don't exist yet. The deliverable's Image Plan MUST carry the "do not substitute" block from the Step 3.3 template — without it, executors silently swap in visually similar existing assets and destroy the signal.
 
 **Phase 2 Gate:** the draft should not need SEO rework. If it does, that means the Brief was incomplete — fix the Brief upstream, don't patch the draft.
 
@@ -141,6 +142,14 @@ The file must contain these sections in this exact order, with the headings belo
 <Full page content in markdown — H2/H3 hierarchy, body copy, internal links as [anchor](/path) inline, image references as ![alt](filename.ext) inline at correct positions, lists/tables/FAQ blocks as specified in the Brief.>
 
 ## Image Plan
+
+> **Constraints for downstream code generation (Codex, Cursor, manual coders) — read before implementing:**
+> - Use the **exact filenames** below. Do not rename, abbreviate, pluralize, or change the extension — they carry keyword signal.
+> - **Do not substitute** a reference with a visually similar image already in the project, even when the spec'd file does not yet exist on disk. Substitution destroys the keyword signal.
+> - Use the **exact alt text** below. Do not rewrite for "better phrasing" or shorten for accessibility — it was written for keyword placement.
+> - If a referenced file does not exist yet, leave the `![]()` / `<img src>` as-is and ship the broken-image placeholder. The user adds the file afterward. A broken image you fix in 5 minutes beats a wrong-keyword image you must re-audit.
+> - If a copy section has no image reference here, do NOT invent one or pull from `/images/examples/` to fill space.
+
 - **hero.<ext>** — alt: "<alt text>"; placement: above H1; brief: "<generation or sourcing brief>"
 - **<section-slug>.<ext>** — alt: "<alt text>"; placement: <section>; brief: "<...>"
 
@@ -163,6 +172,7 @@ After writing the file, tell the user the file path and summarize in 2-3 lines w
 - **Do not** generate schema from the brief — only from final copy.
 - **Do not** split the flow across multiple sessions. Context loss between sessions defeats the orchestration.
 - **Do not** apply CRO treatment to non-transactional content (guides, definitions, how-tos, FAQ-hubs). Heavy CTAs and trust scaffolding hurt E-E-A-T and dwell time without conversion upside on those types.
+- **Do not** let downstream code tools swap spec'd image filenames for existing project assets, or drop references when a file is missing — filenames and alt text are ranking signals, and silent substitution ships wrong signals you won't catch until an audit. The deliverable's Image Plan must carry the "do not substitute" block from the Step 3.3 template.
 
 ## When this skill is the wrong tool
 

@@ -1,20 +1,68 @@
 # 版本记录
 
 - Skill 名称：`viral-article-structure`
-- 当前版本：`v5.1`
-- 最后更新：`2026-02-05`
+- 当前版本：`v6.3`
+- 最后更新：`2026-06-15`
 
 ---
 
 ## 说明
 
-当前仓库中的 `version.md` 原先仍是空模板。以下记录基于当前仓库内可见的 `SKILL.md`、`workflows/`、`patterns/`、`references/`、`personal-materials/` 中的显式版本号与更新时间整理。
+当前仓库中的 `version.md` 原先仍是空模板。以下记录基于当前仓库内可见的 `SKILL.md`、`workflows/`、`patterns/`、`references/` 中的显式版本号与更新时间整理。（`personal-materials/` 已于 v6.0 删除，不再作为来源。）
 
 这份文档优先记录：
 - 主 skill 的能力演进
 - 对主流程有直接影响的关键支撑升级
 
 对于当前仓库中无法精确还原的早期版本（如 `0.x`、`1.x`、`2.x`），暂不臆造。
+
+---
+
+## [6.3.0] - 2026-06-15
+
+### 背景
+- 复盘发现：类型体系与案例库建立在 3 篇"非作者本人/非作者平台"的样本上（1 篇 DeepSeek 论文解读 + 2 篇 Dan Koe 英文推特），导致作者最常写的几类文章（产品复盘 / 拆解学习 / 工具测评）在 skill 里没有对应爆款结构。
+
+### 更新内容
+- **重写 `patterns/type-patterns.md`**：用 Felix 自己 17 篇已发爆款，重建为 **5+1 个原生类型**——A 产品复盘 / B 拆解学习 / C 工具测评 / D AI 实操 / E 出海成长（+ F 速评）。废弃旧的"技术解读 / 个人成长 / 写作方法论 / 思考"。
+- **统一类型名**：`SKILL.md`、`tutorials/quick-start-guide.md`、要素映射全部对齐到这 5 个类型（此前三处类型名互相打架）。
+- **重建 `references/INDEX.md`**：首选 Felix 自己的爆款案例（按类型，指向 `articles/`，不复制全文）；DeepSeek + 2 篇 Dan Koe 降为"外部参考，仅供借鉴，勿照搬语气"。
+- **重写 `patterns/platform-patterns.md`**：微信+小红书为主场并写厚，推特降为可选迁移，知乎非重点；**更正"微信避免口语化/第一人称"的错误旧建议**（那正是 Felix 的底色）；交叉引用 `xhs-viral-post`/`xhs-publisher`。
+- **新增 `SKILL.md` Phase 0（选题/角度，可选前置）**："选题正确比文笔重要 100 倍"，不确定角度时先给 3–4 个方向再进 Phase A。
+- **合并三个 viral-elements 文件** → 单一 `patterns/viral-elements.md`（分级+选用+原理三合一），删除 `patterns/viral-elements-priority-guide.md`、`references/viral_elements_guide.md`、`references/viral-elements-explained.md`，更新所有引用路径。
+
+### 影响
+- 兼容旧版本：是（核心"先底色后爆款"不变）。
+- 行为变化：按文章类型匹配结构时，命中的是作者真实写过的爆款骨架，而非外部样本。
+
+---
+
+## [6.2.0] - 2026-06-06
+- 给 Phase A/B 两个停顿点加显性 🔴 CHECKPOINT 标记（此前只有"停→"措辞，LLM 易扫漏）。
+
+## [6.1.0] - 2026-06-06
+- 新增「🧯 卡住了怎么办」失败兜底表，把零散条件分支补成 if-then 三段式（触发 / 一线修复 / 仍失败兜底）。
+
+---
+
+## [6.0.0] - 2026-06-04
+
+### 背景
+- 实际使用中出现"读完原文后长时间没动静"的卡顿：v5.0 起把流程固化为强制约束、每版叠加闸门，导致"一个回合里闷头跑完全程、还禁止抄近路"——读完文章紧接着要连环加载十几个文档 + 上万字 profile，迟迟不冒头。
+
+### 更新内容
+- 重写 `SKILL.md`：把"6 步 + 3 可选、每步强制台账"解压成 **3 阶段 + 用户检查点**（Phase A 出底色就停 → Phase B 套爆款就停 → Phase C 可选配图/发布）。
+- 新增两条铁律：**按需加载**（起步只读 3 个 profile 文件，严禁预读全部 workflow/patterns）+ **分阶段产出**（每段停下给用户看）；新增**快速模式**（用户要直接给结果时 A→B 连跑）。
+- `workflows/execution-constraints.md`：从"强制执行约束"降级为"质量原则"，删掉"禁止跳过/合并步骤""三遍审校即使催也不许跳""检查点任一不过立即停止"。
+- `workflows/three-pass-review-checklist.md`：压成 Phase A 的**静默自检清单**，去掉审校记录台账与"不能跳过"问答。
+- `workflows/style-preservation-checkpoint.md`：去掉 75%/60%/80% 打分表与检查记录，留为 Phase B 的内联红线。
+- `workflows/step-2-style-learning.md`：瘦身，删与 `/profile` 重复的目录结构图和 token 优化营销表。
+- `tutorials/quick-start-guide.md`：改写为 Phase A/B/C，修正"审校不可跳"的旧说法。
+- **删除内嵌的 `personal-materials/`**（profile 旧副本，15 文件）：脚本不读它、步骤 2 读的是真正在维护的 `/profile/`，删除安全；统一单一真相源。
+
+### 影响
+- 是否兼容旧版本：是（核心目标"先底色后爆款"不变）。
+- 行为变化：执行从"重型流水线"变为"交互式分阶段产出"，明显更快、不再卡顿；质量靠原则 + 静默自检保证，而非强制闸门。
 
 ---
 
