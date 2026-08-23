@@ -1,90 +1,79 @@
 ---
 name: wechat-illustrator
-description: 给微信公众号文章配图——按内容选生产方式（AI 暖色手绘插画 / 清晰中文 HTML 卡片 / 截图），输出「直接插好图的文章」或「一份配图清单」。当用户说「给这篇文章配图」「公众号生图」「微信文章配图」「生成配图清单」「给文章画插图」「做对比图/数据图/金句卡」时使用。遵循数据墨水比原则：图为内容服务，不堆装饰图。
+description: 给微信公众号文章按内容需要规划和生产配图，使用 Guizang Editorial Magazine × E-ink 或 Swiss International 视觉系统，按需路由到 AI 无字画面、清晰中文 HTML 卡或真实截图，并输出配图清单或将图片按 anchor 插回 Markdown。当用户说公众号配图、微信文章配图、生成配图清单、给文章画插图、做对比图、数据图、流程图、金句卡、Editorial 杂志风或 Swiss Style 公众号图片时使用。
 ---
 
 # wechat-illustrator · 公众号配图
 
-把一篇文章变成「配好图的文章」或「一份配图清单」。核心不是给文章塞图，而是**让每张图都为读者的理解和阅读体验服务**。
+把一篇文章变成“配好图的 Markdown”或“一份可执行的配图清单”。先判断图片是否有用，再选生产方式和视觉模式。
 
-脚本在本 skill 的 `scripts/`，模板在 `assets/`，详细规则按需读 `references/`（不要预读，用到再读）。
+Guizang 只作为本 skill 的视觉系统。不引入小红书 3:4、Live Photo、视频拼图或社交卡套图范围。
 
-## 北极星：数据墨水比（墨水原则）
+## 决策闸门
 
-> 图表里每一滴墨水都要为传达信息服务，删了不丢信息的装饰墨水就去掉。 —— Edward Tufte
+每个候选配图点先问：
 
-推广到配图：**每张图都要为理解服务；删了不影响理解的图，就别配；按内容选最合适的生产方式。**
+1. 这张图让读者一眼明白什么？说不出就不配。
+2. 哪些字必须清晰显示，哪些应留在正文？
+3. 删掉它会不会让文章变难懂？不会就不配。
 
-每个候选配图点，先跑**决策三问**：
+拿不准时读 `references/ink-principle.md`。
 
-1. 这张图让读者**一眼明白什么**？（说不出来 → 不配）
-2. 哪些字**必须大且清晰**、哪些属于正文**不该进图**？
-3. **删掉这张图，文章会变难懂吗**？不会 → 不配。
+## 生产路由
 
-（详解、来源、反模式见 `references/ink-principle.md`）
+| 内容 | method | 生产方式 |
+|---|---|---|
+| 场景 / 概念 / 类比 / 情绪 / 封面原始画面 | `ai` | Guizang Editorial / Swiss 无字 AI 图 |
+| 对比 / 清单 / 流程 / 金句 / 数据 | `html-card` | HTML 渲染清晰中文 |
+| 真实产品 / UI / 后台 / 聊天 / 数据证据 | `screenshot` | 真截图加框，不伪造 |
+| 删掉不影响理解 | — | 不配图 |
 
-## 引擎：图片类型路由器
+需要清晰中文、数字、结构或可核查状态的图，绝不交给 AI 画。路由与 IMAGE-META 规范见 `references/image-type-router.md`。
 
-每个通过三问的点，按「它要传达什么」选生产方式：
+## 视觉系统
 
-| 内容性质 | 生产方式 | 文字 | 工具 |
-|---|---|---|---|
-| 场景 / 概念 / 类比 / 情绪 / 氛围 / 叙事封面 | **AI 暖色手绘插画** | **铁律：无文字**（字进正文/图注）| `scripts/gen_images.py`（method: ai）|
-| 对比 / 清单 / 流程 / 金句 / 数据 | **HTML→PNG 卡片**（清晰中文）| 清晰中文 | `scripts/render_cards.py`（method: html-card）|
-| 真实产品 / UI / 后台证据 | **截图加框** | 保留原文字 | 手动截图（清单给指引，method: screenshot）|
-| 删了文章不会变难懂 | **不配图** | — | — |
+一篇文章只使用一个 `style_mode` + `theme`：
 
-⚠️ AI 扩散模型画不出清晰中文（会变鬼画符）。**凡是需要清晰中文/数据/结构的图，一律走 HTML 卡片，绝不丢给 AI 画。** 这是本 skill 存在的首要原因。
+- `editorial`（默认）：Editorial Magazine × E-ink，像 feature story，衬线、纸张、墨洗、ledger、pull quote。
+- `swiss`：Swiss International，像 release note / system explainer，无衬线、严格网格、发丝线、单 accent。
 
-（路由细则 + IMAGE-META 规范见 `references/image-type-router.md`）
+两者都可以处理任意主题。根据编辑意图选，不要按内容类别机械映射。具体 palette、结构和身份测试见 `references/visual-system.md`。
 
-## 两种输出模式（intake 时问一次）
+## 输出模式
 
-- **模式①「插图」**：生产所有图 → 按 anchor 自动插进文章（写 `pic_dir`、插 `![[xx.png]]`）。
-  跑 `python3 scripts/gen_images.py --list 清单.md --article 文章.md --output-dir images/{slug} --slug {slug}`
-- **模式②「清单」**（默认）：只产出 `{文章名}_配图清单.md`，逐图给 role / anchor / 生产方式 / 规格（AI prompt 或卡片 JSON 或截图指引）。用户自己决定何时出图。
+- **清单（默认）**：输出 `{article}_配图清单.md`，逐图给出 role / anchor / method / `style_mode` / `theme` / 规格。
+- **插图**：生成所有图，写入 `pic_dir`，按 anchor 插回 Markdown。
 
-清单文件本身就是模式①的输入——先产清单，确认无误后跑 `gen_images.py` 即可插图。
+```bash
+python3 scripts/gen_images.py --list 清单.md --article 文章.md --output-dir images/{slug} --slug {slug}
+```
+
+清单是生产脚本的输入；用 `--dry-run` 先校验格式。
 
 ## 工作流
 
-### 1. Intake
-读文章。确认**输出模式**（清单 / 直接插图）。确认**风格**（默认暖色手绘编辑风，与 md2wechat-felix 同家族）。
+1. 读完全文，确认输出模式。根据编辑意图选 `style_mode` 和 `theme`；只有两种模式都合理且选择会明显改变结果时才问用户。
+2. 对全文逐点过决策闸门，输出 `seq / role / method / anchor / style_mode / theme`。封面 2.35:1 必配，正文不按字数配图。
+3. AI 图读 `references/ai-prompt-cookbook.md`；文字图读 `references/html-card-guide.md`；截图在 `note` 中写清内容、裁切和包装方式。
+4. 清单模式到此交付；插图模式运行 `gen_images.py`。
+5. 交付前按 `references/qa-checklist.md` 检查信息价值、模式身份、中文清晰度、尺寸和 anchor。
 
-### 2. 按 role 规划（墨水闸门）
-抽全文要点，**逐点跑决策三问 + 路由器**。
-- **封面（2.35:1）是唯一必配**。
-- 正文图**按需配，不按字数节奏堆**（废掉「每 800 字一张」这种装饰逻辑）。
-- 产出一份精简规划表给用户看：seq / role / 生产方式 / anchor。
+## 按需读取
 
-### 3. 生产
-按路由器分派：
-- AI 图 → 写短 prompt（读 `references/ai-prompt-cookbook.md`，前置家族风 preset，**无文字铁律**）。
-- 文字图 → 写卡片 JSON（读 `references/html-card-guide.md`，选 compare/checklist/quote/flow/stat）。
-- 截图 → 在清单里写清楚截什么、怎么加框。
-
-模式② 到此把清单写成文件交付；模式① 继续跑 `gen_images.py`。
-
-### 4. QA
-交付前跑 `references/qa-checklist.md`：墨水自检、无文字铁律、中文清晰无 tofu、尺寸、风格一致。
-
-### 5. 交付
-- 模式①：封面 inline 展示给用户看 + 一句话说明改了哪些。
-- 模式②：给出 `_配图清单.md` 路径 + 一句话说明怎么跑 `gen_images.py`。
-
-## 何时读哪个 reference（按需，别预读）
-
-- `references/ink-principle.md` —— 拿不准「该不该配、配什么」时。
-- `references/image-type-router.md` —— 给某个点定生产方式、写 IMAGE-META。
-- `references/ai-prompt-cookbook.md` —— 写 AI 插画 prompt。
-- `references/html-card-guide.md` —— 做对比/清单/金句/流程/数据卡（品牌色、字号、尺寸、渲染、排错）。
-- `references/qa-checklist.md` —— 交付前自检。
+- `references/ink-principle.md`：判断该不该配图。
+- `references/image-type-router.md`：选 method，写 IMAGE-META。
+- `references/visual-system.md`：选 Guizang 模式、theme 和卡片结构。
+- `references/ai-prompt-cookbook.md`：写无字 AI 图 prompt。
+- `references/html-card-guide.md`：写对比 / 清单 / 金句 / 流程 / 数据卡 JSON。
+- `references/qa-checklist.md`：交付前自检。
 
 ## 铁律
 
-- **AI 图绝不带文字**——文字进正文或图注。需要文字的图一律走 HTML 卡片。
-- **按信息需要配图，不按字数节奏堆装饰图。**封面必配，正文图删了不变难懂就别配。
-- **不伪造**数据、截图、百分比、背书。
-- 卡片只用品牌色（见 `references/html-card-guide.md`），不发明新配色、不加纯装饰 SVG（圆点、blob、假网格）。
-- 风格统一：AI 插画 / HTML 卡 / 文章 HTML 三者同一暖色手绘家族。
-- 不动发布 / R2 链路（那是 md2wechat-felix 的事）。
+- AI 图绝不带需要阅读的文字；文字、数据、图表和结构走 HTML。
+- 不伪造数据、截图、价格、版本、百分比或背书。
+- 不为了“更丰富”配装饰图；不加无意义 SVG、blob、贴纸或假网格。
+- 同篇不混用 Editorial 与 Swiss，不混用多个 theme。
+- Swiss 大标题 / 大数字 weight 不得高于 300；不用衬线、渐变、圆角卡、阴影或多 accent。
+- Editorial 必须有纸张 / 墨洗氛围和杂志结构，不能只是米色底 + 宋体标题。
+- 封面先生成并作为后续 AI 图 reference；只统一材质、光线和 palette，不复制构图。
+- 不修改发布 / R2 链路。

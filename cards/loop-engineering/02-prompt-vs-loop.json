@@ -1,0 +1,28 @@
+{
+  "kicker": "核心区别",
+  "title": "Prompt 是说什么，Loop 是怎么做事",
+  "head": ["Prompt Engineering", "Loop Engineering"],
+  "connector": "vs",
+  "rows": [
+    {
+      "left_label": "关注点",
+      "left": "一句话怎么写",
+      "right_label": "关注点",
+      "right": "任务怎么跑起来"
+    },
+    {
+      "left_label": "形态",
+      "left": "一次输出",
+      "right_label": "形态",
+      "right": "一套闭环",
+      "accent": true
+    },
+    {
+      "left_label": "验收",
+      "left": "回答是否像样",
+      "right_label": "验收",
+      "right": "结果是否达成"
+    }
+  ],
+  "foot": "Loop Engineering · 配图"
+}

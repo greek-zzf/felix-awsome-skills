@@ -1,53 +1,40 @@
-# 交付前自检 QA
+# 交付前 QA
 
-出图 / 给清单之前，过一遍。任何一条不过就回去改。
+## 信息价值
 
-## 墨水自检（最该认真过的）
+- [ ] 每张图都能说清“让读者一眼明白什么”。
+- [ ] 删掉它会让文章变难懂；否则已删除。
+- [ ] 封面 2.35:1 已规划；正文没有按字数堆图。
 
-- [ ] **每张图都说得出「让读者一眼明白什么」**。说不出 → 砍。
-- [ ] **删了它文章会变难懂**。不会 → 砍。（这条最常砍图，别手软。）
-- [ ] 没有「为了节奏/版面好看」而配的装饰图。废掉「每 800 字一张」。
-- [ ] 封面（2.35:1）有了。封面是唯一必配。
+## 路由
 
-## 生产方式选对了
+- [ ] 文字 / 数字 / 结构走 `html-card`，没交给 AI。
+- [ ] AI 图没有可读文字、图表、边框、页码或假 UI。
+- [ ] UI / 后台 / 价格 / 数据 / 对话走真截图，没有伪造。
 
-- [ ] 需要清晰中文/数字/结构的图 → 都走了 `html-card`，**没有一张丢给 AI**。
-- [ ] AI 图全是**无文字**的场景/概念/类比/情绪。
-- [ ] 真实证据（UI/后台/聊天）→ 走 `screenshot`，没让 AI 编。
-- [ ] 没有在 AI prompt 里写 "label / text / chart / minimal text / 标签 / 表格"（写了就说明选错了方式）。
+## 视觉系统
 
-## AI 图
+- [ ] 全篇只有一组 `style_mode` + `theme`。
+- [ ] Editorial：同时存在纸张 / 墨洗氛围、衬线标题和 ledger / pull quote 等杂志结构。
+- [ ] Editorial：大标题约 500 weight，没有粗黑 landing-page 感。
+- [ ] Swiss：大标题 / 大数字 weight ≤300，没有衬线字。
+- [ ] Swiss：只用一个 accent，没有渐变、圆角卡片、阴影和玻璃拟态。
+- [ ] 没有无意义 SVG、blob、圆形、贴纸或假网格。
 
-- [ ] 每条 prompt 前置了家族风 preset（`gen_images.py` 自动加，确认没被覆盖）。
-- [ ] prompt 结尾是 `no text`，不是 "minimal text"。
-- [ ] 封面够代表整篇调性（它会当 reference 喂给后续图）。
-- [ ] 渲染出来**没有鬼画符文字**；画风暖色手绘、与卡片同家族。
+## 图片与截图
 
-## HTML 卡片
+- [ ] 人脸、手、产品和关键 UI 没被裁掉或被标题压住。
+- [ ] UI 截图文字可读，没有拉伸或为了填满而裁切。
+- [ ] 文字压图时先使用安全区，没默认加全图黑蒙版。
 
-- [ ] **中文清晰无 tofu**（无方块字）。
-- [ ] 只用了品牌色，没发明新配色、没加纯装饰 SVG。
-- [ ] 内容**没被裁切**（compare ≤4 行 / checklist ≤5 条 / flow ≤5 步 / stat ≤4 个）。
-- [ ] 尺寸对（`sips -g pixelWidth -g pixelHeight`，应为逻辑尺寸 ×2）。
+## HTML 与尺寸
 
-## 截图
+- [ ] 中文无 tofu，没有溢出、触边或页脚碰撞。
+- [ ] compare ≤4 行，checklist / flow ≤5 条，stat ≤4 个。
+- [ ] 输出像素尺寸与 `html-card-guide.md` 一致。
 
-- [ ] 清单里 `note` 写清楚了截什么、怎么加框。
-- [ ] 文章里预埋了占位（`<!-- 📷 截图：... -->` + `![[filename]]`）。
+## 清单与文章
 
-## 插入 / 文章（模式①）
-
-- [ ] frontmatter 写了 `pic_dir: {slug}`。
-- [ ] 每个 `anchor` 都是文章里真实、独特的一句话（没匹配失败 append 到文末的）。
-- [ ] 封面插在 frontmatter 后，正文图插在对应 anchor 后。
-- [ ] 没有 broken embed（生成失败的应是 `<!-- TODO -->` 而非空 `![[ ]]`）。
-
-## 清单文件（模式②）
-
-- [ ] 逐图给齐：seq / filename / method / anchor / 规格（prompt 或 card JSON 或截图指引）。
-- [ ] `gen_images.py --dry-run` 跑通（格式 OK、JSON 合法、card_type 有效）。
-
-## 风格一致性
-
-- [ ] AI 插画 / HTML 卡 / 文章 HTML 三者一眼看上去**同一个暖色手绘家族**。
-- [ ] 没有伪造的数据、截图、百分比、背书。
+- [ ] 每张图有 seq / filename / method / style_mode / theme / anchor 或 position。
+- [ ] `gen_images.py --dry-run` 通过。
+- [ ] 插图模式中 `pic_dir` 正确，anchor 真实且唯一，没有 broken embed。

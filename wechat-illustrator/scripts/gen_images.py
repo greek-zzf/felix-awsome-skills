@@ -4,7 +4,7 @@ wechat-illustrator · gen_images.py  —— 配图清单 → 出图 → 插文 �
 
 读一份「配图清单」（带 IMAGE-META 块的 markdown），对每张图按 method 分派生产方式：
 
-  method: ai          → Codex 生成暖色手绘插画（无文字铁律；用封面当 reference 统一画风）
+  method: ai          → Codex 生成 Guizang Editorial / Swiss 风格图像（无文字铁律）
   method: html-card   → render_cards.py 渲染清晰中文卡片（对比/清单/金句/流程/数据）
   method: screenshot  → 不自动生成，只在文章里预埋占位 + 截图指引（用户手动补图）
 
@@ -21,6 +21,8 @@ IMAGE-META 字段：
   anchor     正文里的一段原文，图插在该行之后
   card_type  method=html-card 必填：compare|checklist|quote|flow|stat
   ratio      可选，传给卡片渲染（16:9 / 2.35:1 / 1:1 / 4:3）
+  style_mode 可选，editorial（默认）| swiss
+  theme      可选，见 references/visual-system.md
   note       method=screenshot 的截图指引
 
 META 块之后紧跟一个代码块（在下一个 IMAGE-META 之前）：
@@ -55,14 +57,23 @@ CODEX_OUTPUT_DIR = Path.home() / ".codex" / "generated_images"
 RETRY_COUNT = 1
 TIMEOUT_SEC = 300  # 单张 AI 图最长 5 分钟
 
-# 家族风 preset —— 每条 AI prompt 前置它，锁死暖色手绘画风（无文字）。
-# 与 assets/card-templates/theme.css 同一套品牌色，让 AI 插画 / HTML 卡 / 文章 HTML 三者同家族。
-STYLE_PRESET = (
-    "Warm hand-drawn editorial illustration, soft gouache & colored-pencil texture, "
-    "cozy muted palette (terracotta #C76E3A, cream #F5EFE0, soft teal/sage #87A878, "
-    "warm orange #E8985A, deep brown ink #4A3728), gentle warm lighting, friendly tone, "
-    "clean composition, no text."
-)
+DEFAULT_STYLE_MODE = "editorial"
+STYLE_PRESETS = {
+    "editorial": (
+        "Guizang Editorial Magazine x E-ink image, restrained Chinese editorial art direction, "
+        "documentary or conceptual scene, tactile paper grain, subtle ink-wash atmosphere, "
+        "serif-magazine pacing expressed through composition, refined muted palette, purposeful "
+        "negative space, asymmetrical focal balance, calm and considered, no poster frame, no text, "
+        "no letters, no logo, no UI."
+    ),
+    "swiss": (
+        "Guizang Swiss International image asset, precise engineered composition, strict geometric "
+        "alignment, off-white black and grey base with one restrained high-saturation accent, "
+        "high-key studio light, straight edges, generous asymmetric negative space, evidence-like "
+        "clarity, no gradients, no decorative shapes, no poster frame, no text, no letters, no logo, "
+        "no fake UI."
+    ),
+}
 
 
 def log(msg: str) -> None:
@@ -122,6 +133,12 @@ def validate(img: dict) -> str | None:
     """返回一条错误说明，或 None 表示 OK。"""
     if not img.get("filename"):
         return "缺 filename"
+    try:
+        style_mode, theme = render_cards.resolve_style(img)
+    except ValueError as e:
+        return str(e)
+    img["style_mode"] = style_mode
+    img["theme"] = theme
     method = img["method"]
     if method == "ai":
         if not img.get("_block"):
@@ -153,15 +170,21 @@ def snapshot_codex_dirs() -> set[str]:
     return {p.name for p in CODEX_OUTPUT_DIR.iterdir() if p.is_dir()}
 
 
-def with_preset(prompt: str) -> str:
-    """前置家族风 preset；若 prompt 已含画风签名则不重复。"""
+def with_preset(prompt: str, style_mode: str = DEFAULT_STYLE_MODE, theme: str | None = None) -> str:
+    """前置 Guizang 视觉 preset，并把选定 palette 作为色彩约束。"""
     low = prompt.lower()
-    if "gouache" in low or "hand-drawn editorial" in low:
+    if "guizang editorial magazine" in low or "guizang swiss international" in low:
         return prompt
-    return f"{STYLE_PRESET}\n\n{prompt}"
+    palette = f" Palette direction: {theme}." if theme else ""
+    return f"{STYLE_PRESETS[style_mode]}{palette}\n\n{prompt}"
 
 
-def run_codex(prompt: str, reference: Path | None) -> Path | None:
+def run_codex(
+    prompt: str,
+    reference: Path | None,
+    style_mode: str = DEFAULT_STYLE_MODE,
+    theme: str | None = None,
+) -> Path | None:
     before = snapshot_codex_dirs()
     cmd = ["codex", "exec", "--skip-git-repo-check"]
     if reference is not None:
@@ -171,7 +194,7 @@ def run_codex(prompt: str, reference: Path | None) -> Path | None:
     try:
         # -i 是变长参数会贪婪吞 prompt → prompt 必须走 stdin
         result = subprocess.run(
-            cmd, input=with_preset(prompt), text=True,
+            cmd, input=with_preset(prompt, style_mode, theme), text=True,
             capture_output=True, timeout=TIMEOUT_SEC,
         )
     except subprocess.TimeoutExpired:
@@ -184,10 +207,16 @@ def run_codex(prompt: str, reference: Path | None) -> Path | None:
 
     new_dirs = snapshot_codex_dirs() - before
     for d in new_dirs:
-        candidates = sorted((CODEX_OUTPUT_DIR / d).glob("ig_*.png"))
-        if candidates:
-            return candidates[0]
-    log("  ✗ codex 退出但没找到新生成的 ig_*.png")
+        # codex 的产物命名随版本变过：老版 ig_*.png，新版 exec-<uuid>.png。
+        # 先按已知前缀找，再退回目录内任意 png，避免 CLI 改名就整条链路失败。
+        pool = sorted((CODEX_OUTPUT_DIR / d).glob("ig_*.png"))
+        if not pool:
+            pool = sorted((CODEX_OUTPUT_DIR / d).glob("exec-*.png"))
+        if not pool:
+            pool = sorted((CODEX_OUTPUT_DIR / d).glob("*.png"))
+        if pool:
+            return pool[0]
+    log("  ✗ codex 退出但没在新目录里找到任何 png")
     return None
 
 
@@ -196,7 +225,9 @@ def generate_ai(img: dict, target: Path, reference: Path | None) -> bool:
         if attempt > 0:
             log(f"  ↻ 重试 {attempt}/{RETRY_COUNT}")
             time.sleep(2)
-        src = run_codex(img["_block"], reference)
+        src = run_codex(
+            img["_block"], reference, img.get("style_mode", DEFAULT_STYLE_MODE), img.get("theme")
+        )
         if src is None:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -213,6 +244,10 @@ def generate_card(img: dict, target: Path) -> bool:
     spec = json.loads(img["_block"])
     if img.get("ratio") and "ratio" not in spec:
         spec["ratio"] = img["ratio"]
+    if "style_mode" not in spec:
+        spec["style_mode"] = img.get("style_mode", DEFAULT_STYLE_MODE)
+    if img.get("theme") and "theme" not in spec:
+        spec["theme"] = img["theme"]
     try:
         render_cards.render_card(img["card_type"], spec, target)
         return True
@@ -289,9 +324,15 @@ def main():
         err = validate(img)
         flag = f"  ✗ {err}" if err else ""
         extra = f" card={img.get('card_type')}" if img["method"] == "html-card" else ""
+        extra += f" style={img.get('style_mode', DEFAULT_STYLE_MODE)}"
         log(f"  - seq={img.get('seq')} [{img['method']}]{extra} {img.get('filename')}"
             f"{' (封面)' if img.get('is_cover') else ''}{flag}")
         bad = bad or bool(err)
+
+    style_pairs = {(img.get("style_mode"), img.get("theme")) for img in images if not validate(img)}
+    if len(style_pairs) > 1:
+        log(f"  ✗ 同篇出现多组 style_mode/theme：{sorted(style_pairs)}")
+        bad = True
 
     if bad:
         log("✗ 清单有错（见上），先修清单再跑"); sys.exit(2)

@@ -18,11 +18,11 @@
 
 1. **墨水原则（数据墨水比，Tufte 1983）**：删了不影响理解的图就别配；要配就用最省墨水的方式画清楚。
 2. **图片类型路由器**（借鉴 `guizang-social-card-skill` 的「内容定生产方式」）：
-   - 无文字的场景/概念/类比/情绪/封面 → **AI 暖色手绘插画**
+   - 无文字的场景/概念/类比/情绪/封面 → **Guizang Editorial / Swiss AI 画面**
    - 需要清晰中文的对比/清单/流程/金句/数据 → **HTML→PNG 卡片**（根治鬼画符）
    - 真实 UI/后台证据 → **截图加框**
    - 删了不变难懂 → **不配**
-3. **风格统一**：AI 插画、HTML 卡片、文章 HTML 三者共用一套暖色手绘品牌色（与 `md2wechat-felix` 同家族）。
+3. **风格统一**：每篇选 Editorial Magazine × E-ink 或 Swiss International，AI 图、HTML 卡和截图包装共享同一 `style_mode` + `theme`。
 
 ## 装了什么
 
@@ -33,11 +33,12 @@ wechat-illustrator/
 ├── references/                   # 按需加载，不预读
 │   ├── ink-principle.md          # 数据墨水比 + 决策三问 + 反模式
 │   ├── image-type-router.md      # 类型→生产方式 + IMAGE-META 规范
-│   ├── ai-prompt-cookbook.md     # 暖色手绘 preset + role 模板 + 无文字铁律
-│   ├── html-card-guide.md        # 5 种卡字段 + 品牌色 + 尺寸 + 渲染 + 排错
+│   ├── visual-system.md          # Guizang 双视觉模式 + theme + 身份自检
+│   ├── ai-prompt-cookbook.md     # Editorial / Swiss preset + 无文字铁律
+│   ├── html-card-guide.md        # 5 种卡字段 + 双模式 + 尺寸 + 排错
 │   └── qa-checklist.md           # 交付前自检
 ├── assets/card-templates/
-│   ├── theme.css                 # 共享品牌色 + 字体 + 版式（唯一真相）
+│   ├── theme.css                 # Guizang Editorial / Swiss 双视觉系统
 │   └── compare.html              # 对比卡参考 / 渲染验证 fixture
 └── scripts/
     ├── render_cards.py           # 卡片 spec → PNG（本机 Chrome 无头，零 npm 依赖）
@@ -84,5 +85,6 @@ python3 scripts/render_cards.py --demo --out-dir /tmp/wxi-demo
 ## 与其他 skill 的关系
 
 - `viral-article-structure`：改写爆款结构，其 Phase C「配图」调用本 skill。
-- `md2wechat-felix`：把配好图的 Markdown 转成公众号 HTML。本 skill 的品牌色与它的 warm-editorial 主题同源。
+- `guizang-social-card-skill`：本 skill 吸收其 Editorial / Swiss 视觉原则，但不引入小红书、Live Photo 和社交卡产品范围。
+- `md2wechat-felix`：把配好图的 Markdown 转成公众号 HTML。
 - 本 skill **不碰发布 / R2 上传链路**（那是 md2wechat-felix 的下游）。

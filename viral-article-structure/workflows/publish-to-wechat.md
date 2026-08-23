@@ -91,7 +91,7 @@ R2 用的是 S3 兼容协议，所以用 boto3（AWS S3 SDK）即可。
 
 ```bash
 python3 ~/.claude/skills/viral-article-structure/scripts/publish-prepare.py \
-  --article "/Users/zhouzhaofeng/mydoc/felix/articles/AI 不只是写代码了——我用 Codex 做完了一个 iOS App.md" \
+  --article "~/mydoc/felix/articles/AI 不只是写代码了——我用 Codex 做完了一个 iOS App.md" \
   --slug "Codex做iOS App"
 ```
 

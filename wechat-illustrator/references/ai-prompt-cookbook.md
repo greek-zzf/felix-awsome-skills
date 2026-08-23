@@ -1,73 +1,60 @@
-# AI 插画 Prompt Cookbook（暖色手绘家族风）
+# AI 图 Prompt Cookbook（Guizang 双模式）
 
-写 `method: ai` 的图时读这里。AI 插画只用于**无文字**的场景/概念/类比/情绪/封面。
+写 `method: ai` 时读这里。AI 只用于无文字的场景、概念、类比、情绪和封面原始画面。
 
-## 锁死的家族风 preset（每条 prompt 前置）
+`gen_images.py` 会按 IMAGE-META 的 `style_mode` 自动前置 Guizang preset，并把 `theme` 作为 palette direction。prompt 本身只写画面内容。
 
-`gen_images.py` 会自动在每条 AI prompt 前面加上这段（已含，写 prompt 时不必重复手写）：
+## 共同铁律
 
-```
-Warm hand-drawn editorial illustration, soft gouache & colored-pencil texture,
-cozy muted palette (terracotta #C76E3A, cream #F5EFE0, soft teal/sage #87A878,
-warm orange #E8985A, deep brown ink #4A3728), gentle warm lighting, friendly tone,
-clean composition, no text.
-```
+- 不要求模型画标题、中文、标签、页码、图表、水印或 UI。
+- 如果 prompt 出现 `label / text / chart / table / UI copy / 标签 / 表格`，停下并改用 `html-card` 或 `screenshot`。
+- 用具体人物、动作、物件、空间和光线表达抽象概念。
+- 画面是素材，不是带字海报。结尾保留 `no text, no letters, no logo`。
 
-这套色与 `assets/card-templates/theme.css`、文章 HTML 完全同源——让 AI 插画 / HTML 卡 / 文章三者一个家族。
-你写的 prompt 只需补**画面内容**（画什么场景、什么对照、什么情绪），画风交给 preset。
+## `editorial`
 
-## 无文字铁律（最重要）
+适合故事、反思、文化、人物、创作者复盘以及想做成杂志 feature 的科技内容。
 
-- **AI 图里不出现任何要"读"的文字**：标题、标签、UI 文案、菜单字、水印，全都不要。
-- 扩散模型画不出可靠中文——硬塞文字 = 鬼画符（血的教训：`03-category.png` 因为 prompt 写了
-  `minimal tiny labels`，那张「四种生意对照」被画成一堆涂鸦）。
-- **自检**：如果你正想在 AI prompt 里写 "label / text / chart / 文字 / 标签 / 表格 / minimal text"
-  —— 停。这张图属于 `html-card`，不属于 AI。回 `image-type-router.md` 重新选。
-- prompt 结尾统一写 `no text`（preset 已带），别再写 "minimal text"（那是 03-category 翻车的原因）。
+构图词：`documentary editorial scene`、`asymmetrical focal balance`、`purposeful negative space`、`tactile paper grain`、`subtle ink wash`、`restrained light`。
 
-## Felix 的招牌：左右对照 diptych
-
-Felix 的类比文（餐饮↔产品、旧↔新）最常用**左右对照分屏**：左边一个具象场景，右边同构的另一场景，
-中间一条手绘虚线 / 等号 / 小物件桥接，暗示「这俩是一回事」。无文字也能讲清类比。
-
-## Role 模板（补在 preset 之后）
-
-### 封面（2.35:1，必配）
-点题的一张。把文章核心隐喻画成一个温暖的画面或左右对照。
-```
-A wide diptych: on the LEFT <具象场景 A>; on the RIGHT the SAME thing reimagined as
-<对应场景 B>. A subtle hand-drawn dotted line bridges the two halves, showing they mirror
-each other. Mood: <一句情绪>. Aspect ratio 2.35:1.
+```text
+A documentary editorial scene: <谁> in <具体场所> doing <动作>, with <关键物件> carrying
+the metaphor. Restrained <光线>, asymmetrical focal balance, a calm low-detail area for article
+cropping, tactile paper and subtle ink atmosphere. Aspect ratio <比例>. No text, no letters, no logo.
 ```
 
-### 类比对照（16:9，正文主力）
-```
-A split scene: on the LEFT <场景 A，具体动作/物件>; on the RIGHT the SAME idea as
-<场景 B>. A small <桥接物，如 magnifying glass / piggy-bank / equals sign> sits between
-them. Aspect ratio 16:9.
+左右类比可用 diptych，但只用物件和动作建立关系，不画等号和标签。
+
+## `swiss`
+
+适合工具、工程、系统、产品概念的无字 keyshot。真实 UI、产品状态和数据仍必须使用真截图。
+
+构图词：`precision studio object study`、`orthographic`、`strict geometric alignment`、`off-white black grey`、`one accent`、`high-key`、`straight edges`。
+
+```text
+A precision studio object study of <具体物件 / 无字概念装置>. Orthographic and strictly aligned,
+off-white black and grey materials with one <theme> accent, high-key controlled light, straight edges,
+large asymmetric negative space, evidence-like clarity. Aspect ratio <比例>. No text, no letters,
+no logo, no fake UI.
 ```
 
-### 单场景 / 叙事（16:9）
-没有对照、只需要一个画面承载情绪或动作时：
-```
-<一个具体场景：谁、在哪、在做什么、什么光线、什么心情>. Clean composition. Aspect ratio 16:9.
-```
+## 封面与正文一致性
 
-### 情绪 / 氛围（16:9 或 2.35:1）
-抽象感受可视化（孤独、专注、释然、忙乱）：
+- 先生成封面；脚本把它作为后续 AI 图 reference。
+- 同篇的每个 IMAGE-META 使用同一 `style_mode` + `theme`。
+- reference 只用来统一光线、色彩和材质，不复制封面构图。
+
+## IMAGE-META
+
+```text
+<!-- IMAGE-META
+seq: 1
+filename: 01-cover.png
+method: ai
+style_mode: editorial
+theme: indigo-porcelain
+is_cover: true
+position: top
+ratio: 2.35:1
+-->
 ```
-A quiet/cozy/tense scene conveying <情绪>: <用具体物件和光线表达，不要抽象符号>.
-Aspect ratio 16:9.
-```
-
-## 写 prompt 的几条手感
-
-- **具体 > 抽象**：写「一个人坐在街角小马扎上，盯着隔壁店看了三天」，不要写「市场调研的概念」。
-- **用物件讲意思**：储值卡=锁客、放大镜=被搜到、存钱罐=现金流。物件比文字可靠。
-- **英文写 prompt**：扩散模型对英文响应更稳；中文说明留给 `note` 给人看。
-- **每张图独立成句**：画面、对照、桥接、比例，四件事说清就够。
-- **封面先生成**：`gen_images.py` 会把封面当 `-i` reference 喂给后续图，统一画风——所以封面要够代表整篇调性。
-
-## IMAGE-META（ai）写法
-见 `image-type-router.md` 的「示例：AI 封面」。要点：`method: ai`、紧跟一个纯文本 prompt 代码块、
-封面加 `is_cover: true` + `position: top` + `ratio: 2.35:1`、正文图给 `anchor`。

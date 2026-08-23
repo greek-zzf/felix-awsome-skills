@@ -6,7 +6,7 @@ wechat-illustrator · render_cards.py
 解决 AI 扩散模型画不出清晰中文的问题：对比 / 清单 / 金句 / 流程 / 数据 这类
 需要清晰中文的图，走 HTML→PNG，而不是丢给 AI 画成鬼画符。
 
-样式唯一真相：assets/card-templates/theme.css（暖色手绘品牌色，与 md2wechat-felix 同家族）。
+样式唯一真相：assets/card-templates/theme.css（Guizang Editorial / Swiss 双视觉系统）。
 结构在本文件的 emit_* 函数里。两者配合 = 一张卡。
 
 可独立用，也被 gen_images.py import。
@@ -47,6 +47,12 @@ RATIOS = {
 }
 DEFAULT_RATIO = "16:9"
 SCALE = 2  # device scale factor，出图 retina
+DEFAULT_STYLE_MODE = "editorial"
+STYLE_MODES = {"editorial", "swiss"}
+EDITORIAL_THEMES = {
+    "ink-classic", "indigo-porcelain", "forest-ink", "kraft-paper", "dune", "midnight-ink",
+}
+SWISS_THEMES = {"ikb", "lemon-yellow", "lemon-green", "safety-orange"}
 
 
 def log(msg: str) -> None:
@@ -56,6 +62,21 @@ def log(msg: str) -> None:
 def e(s) -> str:
     """HTML 转义（卡片内容是纯文本短句，全部转义最安全）。"""
     return html.escape(str(s), quote=True)
+
+
+def resolve_style(spec: dict) -> tuple[str, str]:
+    """校验并返回 (style_mode, theme)。"""
+    style_mode = str(spec.get("style_mode", DEFAULT_STYLE_MODE)).strip().lower()
+    if style_mode not in STYLE_MODES:
+        raise ValueError(f"未知 style_mode：{style_mode}（可用：{', '.join(sorted(STYLE_MODES))}）")
+    default_theme = "ink-classic" if style_mode == "editorial" else "ikb"
+    theme = str(spec.get("theme", default_theme)).strip().lower()
+    allowed_themes = EDITORIAL_THEMES if style_mode == "editorial" else SWISS_THEMES
+    if theme not in allowed_themes:
+        raise ValueError(
+            f"{style_mode} 不支持 theme={theme}（可用：{', '.join(sorted(allowed_themes))}）"
+        )
+    return style_mode, theme
 
 
 # ─────────────────────────── 各卡片结构 emitter ───────────────────────────
@@ -207,10 +228,12 @@ def build_html(card_type: str, spec: dict) -> tuple[str, int, int]:
     if ratio not in RATIOS:
         raise ValueError(f"未知比例：{ratio}（可用：{', '.join(RATIOS)}）")
     w, h = RATIOS[ratio]
+    style_mode, theme = resolve_style(spec)
     inner = EMITTERS[card_type](spec)
     css = THEME_CSS_PATH.read_text(encoding="utf-8")
+    attrs = f'data-style="{e(style_mode)}" data-theme="{e(theme)}"'
     full = f'''<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+<html lang="zh-CN" {attrs}><head><meta charset="UTF-8"><style>
 {css}
 </style></head><body>
 <div class="card" style="--w:{w}px;--h:{h}px">
